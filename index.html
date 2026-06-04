@@ -1,0 +1,1203 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yash – Technology Crafted for All</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display:ital@0;1&family=DM+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --orange: #e84a1a;
+      --white: #ffffff;
+      --muted: rgba(255,255,255,0.55);
+      --card-bg: rgba(10,10,10,0.50);
+      --card-border: rgba(255,255,255,0.08);
+      --section-bg: #0d0d0d;
+    }
+
+    html { scroll-behavior: smooth; }
+    body {
+      color: var(--white);
+      font-family: 'DM Sans', sans-serif;
+      background: transparent;
+      overflow-x: hidden;
+    }
+
+    /* ─────────────────────────────────────────
+       VIDEO BG — fixed, covers entire page
+    ───────────────────────────────────────── */
+
+    /* Fixed video sits behind everything on the whole page */
+    .video-bg {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      background: #000;
+      overflow: hidden;
+    }
+
+    .video-bg video {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      /* Force GPU compositing layer — eliminates jank */
+      transform: translateZ(0);
+      will-change: transform;
+      backface-visibility: hidden;
+      -webkit-backface-visibility: hidden;
+    }
+
+    /* Dark overlay over the fixed video — whole page */
+    .video-bg::after {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background: linear-gradient(135deg, rgba(0,0,0,0.72) 0%, rgba(0,0,0,0.48) 50%, rgba(0,0,0,0.65) 100%);
+      z-index: 1;
+    }
+
+    .hero-section {
+      position: relative;
+      height: 100vh;
+      /* no overflow:hidden so fixed video bleeds through to rest of page */
+    }
+
+    /* content over video */
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      display: flex;
+      flex-direction: column;
+      height: 100%;
+    }
+
+    /* ─── NAV ─── */
+    nav {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 22px 48px;
+      flex-shrink: 0;
+    }
+
+    .logo {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #fff;
+    }
+
+    .logo-mark {
+      width: 40px;
+      height: 40px;
+      position: relative;
+      flex-shrink: 0;
+    }
+
+    .logo-mark::before {
+      content: '';
+      position: absolute;
+      inset: -4px;
+      border-radius: 50%;
+      background: conic-gradient(from 0deg, #e84a1a, #ff8c60, #e84a1a);
+      animation: spin 4s linear infinite;
+      opacity: 0.75;
+      filter: blur(2px);
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .logo-mark svg {
+      position: relative;
+      z-index: 1;
+      width: 40px;
+      height: 40px;
+      filter: drop-shadow(0 0 8px rgba(232,74,26,0.8));
+    }
+
+    .logo-text {
+      background: linear-gradient(135deg, #ffffff 30%, #ff8c60 100%);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      font-weight: 800;
+      letter-spacing: -1px;
+      font-size: 24px;
+    }
+
+    .nav-links {
+      display: flex;
+      align-items: center;
+      gap: 2px;
+      background: rgba(255,255,255,0.08);
+      border: 1px solid rgba(255,255,255,0.15);
+      border-radius: 999px;
+      padding: 6px 10px;
+      backdrop-filter: blur(16px);
+      -webkit-backdrop-filter: blur(16px);
+    }
+
+    .nav-links a {
+      color: rgba(255,255,255,0.8);
+      text-decoration: none;
+      font-size: 14px;
+      font-weight: 400;
+      padding: 7px 18px;
+      border-radius: 999px;
+      transition: background 0.2s, color 0.2s;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .nav-links a:hover { background: rgba(255,255,255,0.12); color: #fff; }
+    .dropdown-arrow { font-size: 10px; opacity: 0.6; }
+
+    .btn-nav {
+      background: rgba(255,255,255,0.95);
+      color: #0a0a0a;
+      font-size: 14px;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 28px;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+    .btn-nav:hover { background: #fff; box-shadow: 0 0 20px rgba(255,255,255,0.3); }
+
+    /* ─── HERO GRID ─── */
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      align-items: center;
+      padding: 32px 48px 52px;
+      gap: 40px;
+      flex: 1;
+    }
+
+    .hero-left { max-width: 620px; }
+
+    .globe-tag {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 28px;
+    }
+
+    .globe-tag svg { opacity: 0.65; }
+
+    .globe-tag .divider {
+      width: 1px;
+      height: 28px;
+      background: rgba(255,255,255,0.2);
+    }
+
+    .globe-tag p { font-size: 12px; color: var(--muted); line-height: 1.4; }
+
+    .hero-heading {
+      font-size: clamp(54px, 6vw, 88px);
+      line-height: 1.0;
+      font-weight: 700;
+      letter-spacing: -2px;
+      margin-bottom: 24px;
+      text-shadow: 0 2px 20px rgba(0,0,0,0.4);
+    }
+
+    .hero-heading .serif-italic {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: rgba(255,255,255,0.35);
+    }
+
+    .hero-sub {
+      font-size: 15px;
+      color: rgba(255,255,255,0.65);
+      line-height: 1.65;
+      max-width: 420px;
+      margin-bottom: 36px;
+      font-weight: 300;
+    }
+
+    .cta-row {
+      display: flex;
+      align-items: center;
+      gap: 24px;
+      margin-bottom: 44px;
+    }
+
+    .btn-orange {
+      display: flex;
+      align-items: center;
+      background: var(--orange);
+      border: none;
+      border-radius: 999px;
+      cursor: pointer;
+      padding: 6px 6px 6px 28px;
+      transition: all 0.2s;
+      box-shadow: 0 0 24px rgba(232,74,26,0.45);
+    }
+
+    .btn-orange:hover { box-shadow: 0 0 36px rgba(232,74,26,0.7); transform: translateY(-1px); }
+
+    .btn-orange span {
+      color: #fff;
+      font-size: 15px;
+      font-weight: 500;
+      margin-right: 14px;
+      font-family: 'DM Sans', sans-serif;
+    }
+
+    .btn-arrow {
+      width: 42px;
+      height: 42px;
+      background: white;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .clients { display: flex; align-items: center; gap: 12px; }
+    .avatars { display: flex; }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      border: 2px solid rgba(0,0,0,0.4);
+      margin-left: -10px;
+    }
+    .avatar:first-child { margin-left: 0; }
+    .av1 { background: linear-gradient(135deg, #e84a1a, #ff8c60); }
+    .av2 { background: linear-gradient(135deg, #3b82f6, #60a5fa); }
+    .av3 { background: linear-gradient(135deg, #10b981, #34d399); }
+
+    .clients-text { font-size: 12px; color: rgba(255,255,255,0.6); line-height: 1.4; }
+    .clients-text strong { color: #fff; font-weight: 500; display: block; font-size: 13px; }
+
+    .stat-cards { display: flex; gap: 16px; }
+
+    .stat-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      position: relative;
+      min-width: 155px;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .stat-card .asterisk { position: absolute; top: 14px; right: 16px; font-size: 18px; color: rgba(255,255,255,0.2); }
+    .stat-card .number { font-size: 34px; font-weight: 700; letter-spacing: -1.5px; line-height: 1; margin-bottom: 5px; }
+    .stat-card .label { font-size: 12px; color: var(--muted); font-weight: 300; }
+
+    .hero-right {
+      display: flex;
+      flex-direction: column;
+      align-items: flex-end;
+      gap: 32px;
+      justify-content: center;
+    }
+
+    .bar-chart-widget { display: flex; align-items: flex-end; gap: 8px; }
+    .bars { display: flex; align-items: flex-end; gap: 8px; }
+
+    .bar {
+      background: rgba(255,255,255,0.12);
+      border-radius: 6px 6px 0 0;
+      width: 34px;
+      border: 1px solid rgba(255,255,255,0.08);
+      backdrop-filter: blur(4px);
+    }
+
+    .bar:nth-child(1) { height: 60px; }
+    .bar:nth-child(2) { height: 90px; }
+    .bar:nth-child(3) { height: 110px; }
+    .bar:nth-child(4) { height: 145px; }
+    .bar:nth-child(5) { height: 175px; background: rgba(255,255,255,0.18); }
+
+    .chart-label { margin-left: 14px; }
+    .chart-label .pct { font-size: 22px; font-weight: 700; letter-spacing: -0.5px; }
+    .chart-label .desc { font-size: 12px; color: var(--muted); line-height: 1.4; margin-top: 4px; }
+
+    .measure-card {
+      background: var(--card-bg);
+      border: 1px solid var(--card-border);
+      border-radius: 16px;
+      padding: 20px 24px;
+      max-width: 320px;
+      width: 100%;
+      display: flex;
+      gap: 14px;
+      align-items: flex-start;
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+    }
+
+    .measure-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.08);
+      border: 2px solid rgba(255,255,255,0.15);
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    .measure-text h4 { font-size: 15px; font-weight: 600; margin-bottom: 6px; letter-spacing: -0.3px; }
+    .measure-text p { font-size: 12px; color: var(--muted); line-height: 1.6; font-weight: 300; }
+
+    /* scroll cue */
+    .scroll-cue {
+      position: absolute;
+      bottom: 28px;
+      left: 50%;
+      transform: translateX(-50%);
+      z-index: 3;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 6px;
+      opacity: 0.5;
+    }
+
+    .scroll-cue span { font-size: 11px; letter-spacing: 2px; text-transform: uppercase; }
+
+    .scroll-cue .arrow {
+      width: 20px;
+      height: 20px;
+      border-right: 1.5px solid #fff;
+      border-bottom: 1.5px solid #fff;
+      transform: rotate(45deg);
+      animation: bounce 1.6s ease-in-out infinite;
+    }
+
+    @keyframes bounce {
+      0%, 100% { transform: rotate(45deg) translateY(0); }
+      50% { transform: rotate(45deg) translateY(5px); }
+    }
+
+    /* ═══════════════════════════════════════
+       BELOW-THE-FOLD SECTIONS
+    ═══════════════════════════════════════ */
+    /* Transparent so the fixed video background shows through the whole page */
+    .sections-wrap { background: transparent; position: relative; z-index: 1; }
+
+    /* Section backgrounds are now semi-transparent dark panels */
+    .section {
+      background: rgba(0,0,0,0.55);
+      backdrop-filter: blur(2px);
+      -webkit-backdrop-filter: blur(2px);
+    }
+
+    #stats {
+      background: rgba(0,0,0,0.5);
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    #cta {
+      background: linear-gradient(135deg, rgba(232,74,26,0.15) 0%, rgba(0,0,0,0.5) 60%) !important;
+      backdrop-filter: blur(4px);
+      -webkit-backdrop-filter: blur(4px);
+    }
+
+    footer {
+      background: rgba(0,0,0,0.65);
+      backdrop-filter: blur(6px);
+      -webkit-backdrop-filter: blur(6px);
+    }
+
+    /* shared section padding */
+    .section { padding: 100px 48px; }
+
+    /* ─── LABEL PILL ─── */
+    .label-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      background: rgba(232,74,26,0.12);
+      border: 1px solid rgba(232,74,26,0.3);
+      border-radius: 999px;
+      padding: 6px 16px;
+      font-size: 12px;
+      font-weight: 600;
+      color: #ff7a4d;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      margin-bottom: 24px;
+    }
+
+    .label-pill .dot {
+      width: 6px;
+      height: 6px;
+      border-radius: 50%;
+      background: var(--orange);
+    }
+
+    /* ─── SECTION HEADINGS ─── */
+    .section-heading {
+      font-size: clamp(36px, 4vw, 56px);
+      font-weight: 700;
+      letter-spacing: -1.5px;
+      line-height: 1.05;
+      margin-bottom: 20px;
+    }
+
+    .section-heading .accent {
+      font-family: 'DM Serif Display', serif;
+      font-style: italic;
+      font-weight: 400;
+      color: var(--orange);
+    }
+
+    .section-sub {
+      font-size: 16px;
+      color: rgba(255,255,255,0.55);
+      line-height: 1.7;
+      max-width: 560px;
+      font-weight: 300;
+    }
+
+    /* ─── ABOUT SECTION ─── */
+    #about {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .about-short {
+      margin-top: 32px;
+      padding: 24px;
+      border-left: 2px solid var(--orange);
+      background: rgba(232,74,26,0.05);
+      border-radius: 0 12px 12px 0;
+    }
+
+    .about-short p {
+      font-size: 15px;
+      color: rgba(255,255,255,0.7);
+      line-height: 1.7;
+      font-style: italic;
+    }
+
+    .about-visual {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .about-stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+    }
+
+    .about-stat {
+      background: rgba(255,255,255,0.04);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 16px;
+      padding: 24px;
+      transition: border-color 0.3s, background 0.3s;
+    }
+
+    .about-stat:hover {
+      border-color: rgba(232,74,26,0.4);
+      background: rgba(232,74,26,0.06);
+    }
+
+    .about-stat .num {
+      font-size: 42px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      margin-bottom: 6px;
+      background: linear-gradient(135deg, #fff 40%, #ff8c60);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+
+    .about-stat .lbl { font-size: 13px; color: var(--muted); font-weight: 300; }
+
+    /* ─── FEATURES SECTION ─── */
+    #features { text-align: center; }
+
+    #features .section-intro {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin-bottom: 64px;
+    }
+
+    #features .section-sub { text-align: center; margin: 0 auto; }
+
+    .features-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 20px;
+      text-align: left;
+    }
+
+    .feature-card {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      border-radius: 20px;
+      padding: 32px 28px;
+      transition: all 0.3s;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .feature-card::before {
+      content: '';
+      position: absolute;
+      top: 0; left: 0; right: 0;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,74,26,0.5), transparent);
+      opacity: 0;
+      transition: opacity 0.3s;
+    }
+
+    .feature-card:hover {
+      border-color: rgba(232,74,26,0.25);
+      background: rgba(232,74,26,0.04);
+      transform: translateY(-4px);
+    }
+
+    .feature-card:hover::before { opacity: 1; }
+
+    .feature-icon {
+      font-size: 32px;
+      margin-bottom: 18px;
+      display: block;
+    }
+
+    .feature-title {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.4px;
+      margin-bottom: 10px;
+    }
+
+    .feature-desc {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      line-height: 1.65;
+      font-weight: 300;
+    }
+
+    /* ─── STATS STRIP ─── */
+    #stats {
+      background: rgba(232,74,26,0.06);
+      border-top: 1px solid rgba(232,74,26,0.15);
+      border-bottom: 1px solid rgba(232,74,26,0.15);
+      padding: 60px 48px;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0;
+    }
+
+    .stat-item {
+      text-align: center;
+      padding: 20px;
+      border-right: 1px solid rgba(255,255,255,0.07);
+    }
+
+    .stat-item:last-child { border-right: none; }
+
+    .stat-item .big-num {
+      font-size: 52px;
+      font-weight: 700;
+      letter-spacing: -2px;
+      line-height: 1;
+      background: linear-gradient(135deg, #fff 40%, #ff8c60);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 8px;
+    }
+
+    .stat-item .stat-label {
+      font-size: 14px;
+      color: rgba(255,255,255,0.5);
+      font-weight: 300;
+    }
+
+    /* ─── WHY CHOOSE ─── */
+    #why {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 80px;
+      align-items: center;
+    }
+
+    .why-list {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+      margin-top: 40px;
+    }
+
+    .why-item {
+      display: flex;
+      align-items: center;
+      gap: 16px;
+      padding: 18px 22px;
+      border-radius: 14px;
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.07);
+      transition: all 0.25s;
+      cursor: default;
+    }
+
+    .why-item:hover {
+      background: rgba(232,74,26,0.07);
+      border-color: rgba(232,74,26,0.25);
+      transform: translateX(6px);
+    }
+
+    .why-check {
+      width: 32px;
+      height: 32px;
+      border-radius: 50%;
+      background: rgba(232,74,26,0.15);
+      border: 1px solid rgba(232,74,26,0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+      font-size: 14px;
+    }
+
+    .why-item-text {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: -0.3px;
+    }
+
+    /* Why right — decorative panel */
+    .why-visual {
+      position: relative;
+    }
+
+    .why-panel {
+      background: rgba(255,255,255,0.03);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 24px;
+      padding: 40px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .why-panel::after {
+      content: '';
+      position: absolute;
+      bottom: -60px;
+      right: -60px;
+      width: 200px;
+      height: 200px;
+      background: radial-gradient(circle, rgba(232,74,26,0.25) 0%, transparent 70%);
+      pointer-events: none;
+    }
+
+    .why-panel-heading {
+      font-size: 28px;
+      font-weight: 700;
+      letter-spacing: -1px;
+      margin-bottom: 12px;
+    }
+
+    .why-panel-sub {
+      font-size: 14px;
+      color: var(--muted);
+      line-height: 1.6;
+      margin-bottom: 32px;
+    }
+
+    .why-tags {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+
+    .why-tag {
+      padding: 8px 16px;
+      border-radius: 999px;
+      background: rgba(232,74,26,0.1);
+      border: 1px solid rgba(232,74,26,0.25);
+      font-size: 13px;
+      color: #ff8c60;
+      font-weight: 500;
+    }
+
+    /* ─── CTA SECTION ─── */
+    #cta {
+      text-align: center;
+      background: linear-gradient(135deg, rgba(232,74,26,0.08) 0%, rgba(0,0,0,0) 60%);
+      border-top: 1px solid rgba(255,255,255,0.06);
+    }
+
+    #cta .section-heading { margin-bottom: 16px; font-size: clamp(40px, 5vw, 68px); }
+    #cta .section-sub { margin: 0 auto 48px; text-align: center; font-size: 17px; }
+
+    .cta-buttons {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: var(--orange);
+      color: #fff;
+      font-size: 16px;
+      font-weight: 600;
+      border: none;
+      border-radius: 999px;
+      padding: 16px 36px;
+      cursor: pointer;
+      transition: all 0.2s;
+      box-shadow: 0 0 32px rgba(232,74,26,0.4);
+      text-decoration: none;
+    }
+
+    .btn-primary:hover { box-shadow: 0 0 48px rgba(232,74,26,0.65); transform: translateY(-2px); }
+
+    .btn-secondary {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      background: transparent;
+      color: #fff;
+      font-size: 16px;
+      font-weight: 500;
+      border: 1px solid rgba(255,255,255,0.2);
+      border-radius: 999px;
+      padding: 16px 36px;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-decoration: none;
+      backdrop-filter: blur(8px);
+    }
+
+    .btn-secondary:hover {
+      border-color: rgba(255,255,255,0.5);
+      background: rgba(255,255,255,0.05);
+    }
+
+    /* ─── FOOTER ─── */
+    footer {
+      padding: 32px 48px;
+      border-top: 1px solid rgba(255,255,255,0.06);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    footer .foot-logo {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-decoration: none;
+      color: #fff;
+      font-weight: 700;
+      font-size: 18px;
+      letter-spacing: -0.5px;
+    }
+
+    footer .foot-logo svg {
+      width: 28px;
+      height: 28px;
+      filter: drop-shadow(0 0 5px rgba(232,74,26,0.6));
+    }
+
+    footer p { font-size: 13px; color: rgba(255,255,255,0.3); }
+
+    /* ─── DIVIDER ─── */
+    .divider-line {
+      width: 100%;
+      height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(255,255,255,0.08), transparent);
+    }
+
+    /* fade-in on scroll */
+    .reveal {
+      opacity: 0;
+      transform: translateY(30px);
+      transition: opacity 0.7s ease, transform 0.7s ease;
+    }
+    .reveal.visible {
+      opacity: 1;
+      transform: none;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ═══ FULL-PAGE FIXED VIDEO BACKGROUND ═══ -->
+  <div class="video-bg">
+    <!-- Loading skeleton shown until video plays -->
+    <div id="videoLoader" style="
+      position:absolute;inset:0;z-index:2;
+      background:radial-gradient(ellipse at 60% 40%, #1a0a05 0%, #0d0d0d 60%, #000 100%);
+      transition:opacity 0.6s ease;
+    "></div>
+    <!-- 1080p + vc_h265 (HEVC) for maximum quality at minimum file size -->
+    <video id="bgVideo" muted playsinline autoplay loop preload="metadata">
+      <source src="https://res.cloudinary.com/dv1qcehci/video/upload/w_1920,h_1080,c_fill,q_auto:best,vc_h265/kling_20260516_Image_to_Video__4121_0_segas8.mp4" type="video/mp4; codecs=hvc1" />
+      <source src="https://res.cloudinary.com/dv1qcehci/video/upload/w_1920,h_1080,c_fill,q_auto:best,vc_vp9/kling_20260516_Image_to_Video__4121_0_segas8.webm" type="video/webm; codecs=vp9" />
+      <source src="https://res.cloudinary.com/dv1qcehci/video/upload/w_1920,h_1080,c_fill,q_auto:best/kling_20260516_Image_to_Video__4121_0_segas8.mp4" type="video/mp4" />
+    </video>
+  </div>
+
+  <!-- ═══ HERO ═══ -->
+  <div class="hero-section">
+    <div class="hero-content">
+      <nav>
+        <a class="logo" href="#">
+          <div class="logo-mark">
+            <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <path d="M10 8 L20 18 L30 8 L20 0 Z" fill="#e84a1a"/>
+              <path d="M10 8 L0 18 L10 28 L20 18 Z" fill="#c93e12"/>
+              <path d="M30 8 L40 18 L30 28 L20 18 Z" fill="#ff6b3d"/>
+              <path d="M10 28 L20 38 L30 28 L20 18 Z" fill="#e84a1a"/>
+            </svg>
+          </div>
+          <span class="logo-text">yash</span>
+        </a>
+
+        <div class="nav-links">
+          <a href="#">Features <span class="dropdown-arrow">▾</span></a>
+          <a href="#about">About</a>
+          <a href="#features">Product</a>
+          <a href="#why">Why Us</a>
+          <a href="#">Blogs</a>
+        </div>
+
+        <button class="btn-nav">Get Started</button>
+      </nav>
+
+      <div class="hero-grid">
+        <div class="hero-left">
+          <div class="globe-tag">
+            <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="rgba(255,255,255,0.7)" stroke-width="1.5">
+              <circle cx="12" cy="12" r="10"/>
+              <ellipse cx="12" cy="12" rx="4" ry="10"/>
+              <line x1="2" y1="12" x2="22" y2="12"/>
+            </svg>
+            <div class="divider"></div>
+            <p>Hub digital projects from<br>all over the world</p>
+          </div>
+
+          <h1 class="hero-heading">
+            Technology<br>
+            Crafted for All<br>
+            Not <span class="serif-italic">Machines</span>
+          </h1>
+
+          <p class="hero-sub">
+            We create clear, intuitive, and accessible digital<br>
+            experiences shaped by real human behavior.
+          </p>
+
+          <div class="cta-row">
+            <button class="btn-orange">
+              <span>Get started</span>
+              <div class="btn-arrow">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#000" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round">
+                  <line x1="5" y1="12" x2="19" y2="12"/>
+                  <polyline points="12 5 19 12 12 19"/>
+                </svg>
+              </div>
+            </button>
+            <div class="clients">
+              <div class="avatars">
+                <div class="avatar av1"></div>
+                <div class="avatar av2"></div>
+                <div class="avatar av3"></div>
+              </div>
+              <div class="clients-text">
+                <strong>800+ Happy Clients</strong>
+                from 15+ country
+              </div>
+            </div>
+          </div>
+
+          <div class="stat-cards">
+            <div class="stat-card">
+              <span class="asterisk">✳</span>
+              <div class="number">150+</div>
+              <div class="label">Projects delivered</div>
+            </div>
+            <div class="stat-card">
+              <span class="asterisk">✳</span>
+              <div class="number">98%</div>
+              <div class="label">Client satisfaction</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="hero-right">
+          <div class="bar-chart-widget">
+            <div class="bars">
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+              <div class="bar"></div>
+            </div>
+            <div class="chart-label">
+              <div class="pct">+42%</div>
+              <div class="desc">Experience<br>Performance</div>
+            </div>
+          </div>
+
+          <div class="measure-card">
+            <div class="measure-dot"></div>
+            <div class="measure-text">
+              <h4>Measure Real Impact</h4>
+              <p>We use proven metrics to ensure every interaction drives results.</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div><!-- hero-content -->
+
+    <div class="scroll-cue">
+      <span>Scroll</span>
+      <div class="arrow"></div>
+    </div>
+  </div><!-- hero-section -->
+
+  <!-- ═══ BELOW-THE-FOLD SECTIONS ═══ -->
+  <div class="sections-wrap">
+
+    <!-- ABOUT -->
+    <section id="about" class="section reveal">
+      <div style="max-width:520px;">
+        <div class="label-pill"><span class="dot"></span> About Yash</div>
+        <h2 class="section-heading">Technology Crafted<br>for <span class="accent">Humans</span></h2>
+        <p class="section-sub">We build intelligent digital solutions that simplify complex processes and create seamless experiences. Our mission is to combine innovation, design, and performance to help businesses grow faster in a digital-first world.</p>
+        <div class="about-short">
+          <p>Empowering businesses with modern technology, AI-driven solutions, and exceptional user experiences.</p>
+        </div>
+      </div>
+
+      <div class="about-visual">
+        <div class="about-stat-grid">
+          <div class="about-stat">
+            <div class="num">150+</div>
+            <div class="lbl">Projects Delivered</div>
+          </div>
+          <div class="about-stat">
+            <div class="num">98%</div>
+            <div class="lbl">Client Satisfaction</div>
+          </div>
+          <div class="about-stat">
+            <div class="num">50+</div>
+            <div class="lbl">Global Clients</div>
+          </div>
+          <div class="about-stat">
+            <div class="num">24/7</div>
+            <div class="lbl">Technical Support</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- FEATURES -->
+    <section id="features" class="section reveal">
+      <div class="section-intro">
+        <div class="label-pill"><span class="dot"></span> Features</div>
+        <h2 class="section-heading">Everything You Need<br>to <span class="accent">Scale</span></h2>
+        <p class="section-sub">A complete suite of tools and solutions built to help your business thrive in the modern digital landscape.</p>
+      </div>
+
+      <div class="features-grid">
+        <div class="feature-card">
+          <span class="feature-icon">⚡</span>
+          <div class="feature-title">Lightning Fast Performance</div>
+          <div class="feature-desc">Optimized architecture that delivers speed, reliability, and scalability across every platform.</div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🤖</span>
+          <div class="feature-title">AI-Powered Solutions</div>
+          <div class="feature-desc">Leverage intelligent automation and machine learning to improve efficiency and decision-making.</div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🔒</span>
+          <div class="feature-title">Enterprise Security</div>
+          <div class="feature-desc">Advanced security protocols to keep your data safe, compliant, and fully protected at all times.</div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">📈</span>
+          <div class="feature-title">Data-Driven Insights</div>
+          <div class="feature-desc">Transform raw data into actionable business intelligence that drives growth and smarter decisions.</div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🌍</span>
+          <div class="feature-title">Global Accessibility</div>
+          <div class="feature-desc">Designed for users worldwide with fully responsive, accessible, and localized digital experiences.</div>
+        </div>
+        <div class="feature-card">
+          <span class="feature-icon">🎨</span>
+          <div class="feature-title">Modern UI/UX Design</div>
+          <div class="feature-desc">Beautiful, intuitive interfaces crafted to increase engagement, retention, and conversions.</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- STATS STRIP -->
+    <section id="stats" class="reveal">
+      <div class="stats-grid">
+        <div class="stat-item">
+          <div class="big-num">150+</div>
+          <div class="stat-label">Projects Delivered</div>
+        </div>
+        <div class="stat-item">
+          <div class="big-num">98%</div>
+          <div class="stat-label">Client Satisfaction</div>
+        </div>
+        <div class="stat-item">
+          <div class="big-num">50+</div>
+          <div class="stat-label">Global Clients</div>
+        </div>
+        <div class="stat-item">
+          <div class="big-num">24/7</div>
+          <div class="stat-label">Technical Support</div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- WHY CHOOSE YASH -->
+    <section id="why" class="section reveal">
+      <div>
+        <div class="label-pill"><span class="dot"></span> Why Choose Yash</div>
+        <h2 class="section-heading">Built Different.<br><span class="accent">Built Better.</span></h2>
+        <p class="section-sub">We don't just build software — we build partnerships. Here's what sets Yash apart from the rest.</p>
+        <div class="why-list">
+          <div class="why-item"><div class="why-check">✦</div><div class="why-item-text">Innovative Technology</div></div>
+          <div class="why-item"><div class="why-check">✦</div><div class="why-item-text">User-Centered Design</div></div>
+          <div class="why-item"><div class="why-check">✦</div><div class="why-item-text">Faster Project Delivery</div></div>
+          <div class="why-item"><div class="why-check">✦</div><div class="why-item-text">Scalable Solutions</div></div>
+          <div class="why-item"><div class="why-check">✦</div><div class="why-item-text">Dedicated Support Team</div></div>
+        </div>
+      </div>
+
+      <div class="why-visual">
+        <div class="why-panel">
+          <div class="why-panel-heading">Our Core Philosophy</div>
+          <div class="why-panel-sub">Every decision we make is driven by one question — does this make life better for the humans using it?</div>
+          <div class="why-tags">
+            <span class="why-tag">Innovation</span>
+            <span class="why-tag">Performance</span>
+            <span class="why-tag">Security</span>
+            <span class="why-tag">Accessibility</span>
+            <span class="why-tag">AI-First</span>
+            <span class="why-tag">Human-Centered</span>
+            <span class="why-tag">Scalability</span>
+            <span class="why-tag">Open Source</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <div class="divider-line"></div>
+
+    <!-- CTA -->
+    <section id="cta" class="section reveal">
+      <div class="label-pill" style="margin:0 auto 24px;"><span class="dot"></span> Get Started</div>
+      <h2 class="section-heading">Ready to Build<br>the <span class="accent">Future?</span></h2>
+      <p class="section-sub">Transform your ideas into powerful digital experiences with Yash. Let's create something extraordinary together.</p>
+      <div class="cta-buttons">
+        <a href="#" class="btn-primary">Get Started →</a>
+        <a href="#about" class="btn-secondary">Learn More</a>
+      </div>
+    </section>
+
+    <!-- FOOTER -->
+    <footer>
+      <a class="foot-logo" href="#">
+        <svg viewBox="0 0 40 40" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M10 8 L20 18 L30 8 L20 0 Z" fill="#e84a1a"/>
+          <path d="M10 8 L0 18 L10 28 L20 18 Z" fill="#c93e12"/>
+          <path d="M30 8 L40 18 L30 28 L20 18 Z" fill="#ff6b3d"/>
+          <path d="M10 28 L20 38 L30 28 L20 18 Z" fill="#e84a1a"/>
+        </svg>
+        yash
+      </a>
+      <p>© 2026 Yash. Technology Crafted for Humans.</p>
+    </footer>
+
+  </div><!-- sections-wrap -->
+
+  <script>
+    /* ── VIDEO AUTOPLAY + SEAMLESS LOOP ── */
+    const video = document.getElementById('bgVideo');
+
+    function tryPlay() {
+      const p = video.play();
+      if (p !== undefined) p.catch(() => {});
+    }
+
+    // Native loop attr handles 99% of cases. 'ended' is the safety net.
+    video.addEventListener('ended', () => {
+      video.currentTime = 0;
+      tryPlay();
+    });
+
+    if (video.readyState >= 2) {
+      tryPlay();
+    } else {
+      video.addEventListener('canplay', tryPlay, { once: true });
+    }
+
+    // Resume when tab is re-focused
+    document.addEventListener('visibilitychange', () => {
+      if (!document.hidden && video.paused) tryPlay();
+    });
+
+    // Hide loading overlay once video is playing
+    video.addEventListener('playing', () => {
+      document.getElementById('videoLoader').style.opacity = '0';
+      setTimeout(() => document.getElementById('videoLoader').remove(), 600);
+    }, { once: true });
+
+    /* ── SCROLL REVEAL ── */
+    const reveals = document.querySelectorAll('.reveal');
+    const observer = new IntersectionObserver((entries) => {
+      entries.forEach(e => {
+        if (e.isIntersecting) {
+          e.target.classList.add('visible');
+          observer.unobserve(e.target);
+        }
+      });
+    }, { threshold: 0.12 });
+
+    reveals.forEach(el => observer.observe(el));
+  </script>
+</body>
+</html>
